@@ -1,6 +1,10 @@
 import { create } from 'zustand'
 import axios from 'axios'
 
+const NEWS_API_URL = import.meta.env.DEV
+  ? 'https://newsapi.org/v2/top-headlines'
+  : '/api/news'
+
 const useNewsStore = create((set, get) => ({
   news: [],
   loading: false,
@@ -15,21 +19,21 @@ const useNewsStore = create((set, get) => ({
     try {
       set({ loading: true, error: '' })
 
-      const response = await axios.get('https://newsapi.org/v2/top-headlines', {
+      const response = await axios.get(NEWS_API_URL, {
         params: {
-          apiKey: import.meta.env.VITE_NEWS_API_KEY,
-          country: 'us', // 미국 뉴스 기준으로
-          category: selectedCategory, // 선택한 카테고리
-          pageSize: 8, // 뉴스 8개 가져오기
+          apiKey: import.meta.env.DEV ? import.meta.env.VITE_NEWS_API_KEY : undefined,
+          country: import.meta.env.DEV ? 'us' : undefined,
+          category: selectedCategory,
+          pageSize: import.meta.env.DEV ? 8 : undefined,
         },
       })
 
       const news = response.data.articles
-        .filter((article) => article.title && article.url) // 제목과 링크가 있는 기사만 가져오기
+        .filter((article) => article.title && article.url)
         .map((article) => ({
           ...article,
           id: `${article.url}-${article.publishedAt}`,
-        })) // 기사마다 id 추가하고 
+        }))
 
       set({ news })
     } catch (error) {
