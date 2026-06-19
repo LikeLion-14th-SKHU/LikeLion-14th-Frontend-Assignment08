@@ -1,5 +1,3 @@
-/* global process */
-
 export default async function handler(request, response) {
   const category = request.query.category || 'general'
   const apiKey = process.env.NEWS_API_KEY || process.env.VITE_NEWS_API_KEY

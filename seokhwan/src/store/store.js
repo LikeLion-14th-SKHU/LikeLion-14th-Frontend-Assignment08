@@ -2,14 +2,14 @@ import { create } from 'zustand'
 import axios from 'axios'
 
 const NEWS_API_URL = import.meta.env.DEV
-  ? 'https://newsapi.org/v2/top-headlines'
-  : '/api/news'
+  ? 'https://newsapi.org/v2/top-headlines' // 개발 환경에서는 NewsAPI 직접 호출
+  : '/api/news' // 배포는 Next.js API 라우트 사용
 
 const useNewsStore = create((set, get) => ({
-  news: [],
-  loading: false,
-  error: '',
-  selectedCategory: 'general',
+  news: [], // 화면에 나오는 뉴스 목록
+  loading: false, // 로딩중인지
+  error: '', // 에러 메세지
+  selectedCategory: 'general', // 선택한 뉴스 카테고리
 
   setSelectedCategory: (selectedCategory) => set({ selectedCategory }),
 
@@ -29,10 +29,10 @@ const useNewsStore = create((set, get) => ({
       })
 
       const news = response.data.articles
-        .filter((article) => article.title && article.url)
+        .filter((article) => article.title && article.url) // 제목이랑 url이 있는 기사만
         .map((article) => ({
           ...article,
-          id: `${article.url}-${article.publishedAt}`,
+          id: `${article.url}-${article.publishedAt}`, // unique id 생성
         }))
 
       set({ news })
